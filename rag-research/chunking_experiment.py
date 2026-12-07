@@ -6,9 +6,9 @@ from common.chunker import create_chunks
 
 
 INPUT_PATH = "datasets/nq/corpus.jsonl"
-OUTPUT_PATH = "datasets/nq/chunks.jsonl"
+OUTPUT_PATH = "datasets/nq/chunks_10k_offsets.jsonl"
 
-MAX_DOCUMENTS = 1_000_000
+MAX_DOCUMENTS = 10000
 BATCH_SIZE = 1000
 
 
@@ -62,3 +62,19 @@ def run_chunking():
 
 if __name__ == "__main__":
     run_chunking()
+
+saved_chunks = load_documents(OUTPUT_PATH)
+
+first_chunk = next(saved_chunks)
+
+print("\nSaved Chunk Sample:")
+
+print(json.dumps(first_chunk, indent=4))
+
+saved_chunks.close()
+
+saved_count = sum(
+    1 for chunk in load_documents(OUTPUT_PATH)
+)
+
+print("Total Saved Chunks:", saved_count)
