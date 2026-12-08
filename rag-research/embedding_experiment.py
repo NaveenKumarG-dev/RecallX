@@ -85,3 +85,61 @@ similarity_matrix = (
 print("\nSimilarity Matrix:")
 print(similarity_matrix)
 
+query = "Which animals are good pets?"
+
+query_instruction = (
+    "Represent this sentence for searching "
+    "relevant passages: "
+)
+
+encoded_query = tokenizer(
+    query_instruction + query,
+    padding=True,
+    truncation=True,
+    max_length=512,
+    return_tensors="pt"
+)
+
+with torch.no_grad():
+
+    query_output = model(**encoded_query)
+
+    query_embedding = query_output.last_hidden_state[:, 0, :]
+
+query_embedding = F.normalize(
+    query_embedding,
+    p=2,
+    dim=1
+)
+
+print("\nQuery Embedding Shape:")
+print(query_embedding.shape)
+
+scores = query_embedding @ normalized_embeddings.T
+
+print("\nQuery Similarity Scores:")
+print(scores)
+
+print("Scores Shape:", scores.shape)
+
+TOP_K = 2
+
+top_scores, top_indices = torch.topk(
+    scores,
+    k=TOP_K,
+    dim=1
+)
+
+print("\nTop Scores:", top_scores)
+print("Top Indices:", top_indices)
+
+print("\nRetrieved Documents:")
+
+for rank, (score, index) in enumerate(
+    zip(top_scores[0], top_indices[0]),
+    start=1
+):
+
+    print(f"\nRank: {rank}")
+    print(f"Text: {texts[index.item()]}")
+    print(f"Similarity: {score.item():.4f}")
