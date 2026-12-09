@@ -21,7 +21,6 @@ def create_chunks(document, chunk_size=300, overlap=50):
         add_special_tokens=False,
         return_offsets_mapping=True,
         truncation=False,
-        verbose=False
     )
 
     tokens = encoded["input_ids"]
